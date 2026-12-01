@@ -1839,13 +1839,26 @@ fn start_autolock(shared: Shared, last: LastCopy) {
         .expect("idle thread");
 }
 
-/// Browser native-messaging host mode: the browser starts this binary (via
-/// `nm-host.sh`) as `--lav-nm-host <socket> chrome-extension://<id>/`. It
-/// only relays frames to the running app and exits (src/bridge/linux.rs).
+/// Browser native-messaging host mode. Linux: the browser starts this binary
+/// (via `nm-host.sh`) as `--lav-nm-host <socket> chrome-extension://<id>/`
+/// (src/bridge/linux.rs). Windows: as `<exe> chrome-extension://<id>/ ...`
+/// (src/bridge/windows.rs). It only relays frames to the running app and
+/// exits.
 /// Returns the exit code, or None for a normal start.
 pub fn native_host_mode() -> Option<i32> {
     let mut args = std::env::args_os().skip(1);
-    if args.next()? != "--lav-nm-host" {
+    let first = args.next()?;
+    // Windows: Chrome starts the host as `<exe> chrome-extension://<id>/
+    // --parent-window=<n>` (the manifest cannot add flags); the pipe name is
+    // derived from the app identifier and the user's SID (bridge/windows.rs).
+    #[cfg(windows)]
+    if bridge::windows::is_host_invocation(&first) {
+        return Some(match bridge::windows::pipe_name(bridge::IDENTIFIER) {
+            Some(name) => bridge::windows::run_host(&name),
+            None => 1,
+        });
+    }
+    if first != "--lav-nm-host" {
         return None;
     }
     #[cfg(target_os = "linux")]

@@ -147,7 +147,7 @@ modüllerin Linux karşılıkları `src-tauri/src/linux/` altındadır.
 | Google erişim anahtarı: DPAPI | Secret Service (GNOME Keyring / KWallet) |
 | Açılışta başlat: HKCU `Run` | `~/.config/autostart/com.alperen.lockalperen.desktop` (0600) |
 | Siteyi aç: `ShellExecuteW` | `xdg-open` |
-| Tarayıcı eklentisi: **yok** | Unix soketi + native messaging manifestleri (`src/bridge/`) |
+| Tarayıcı eklentisi: named pipe + kayıt defteri (`src/bridge/windows.rs`) | Unix soketi + native messaging manifestleri (`src/bridge/linux.rs`) |
 | Otomatik yazma, genel kısayollar | **Yok.** Wayland başka pencereye tuş göndermeye izin vermiyor; arayüz bu seçenekleri göstermiyor. |
 
 **Paketler:** `.deb` (bağımlılıklar: WebKitGTK 4.1, `libayatana-appindicator3-1`, `xdg-utils`) ve
@@ -211,7 +211,6 @@ Açık güvenlik maddelerinin tam listesi:
 
 ## Henüz yapılmayanlar
 
-- **Tarayıcı eklentisi Windows'ta:** named pipe ve kayıt defteri tarafı yazılmadı.
 - **Linux'ta otomatik yazma ve genel kısayollar:** X11 (XTest) ve yeni GNOME'larda (GlobalShortcuts
   portalı) yapılabilir.
 - **Kod imzası:** Windows kurulum dosyası imzasız.

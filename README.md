@@ -31,7 +31,7 @@ modern bir alternatif. Sunucu, hesap ve telemetri yok. Kasanız, istediğiniz ye
   KeePass kısayolları da var (Ctrl+B, Ctrl+U, Ctrl+E, Delete).
 - Pencere kapatılınca uygulama arka planda çalışmaya devam eder: Windows'ta saatin yanındaki,
   Ubuntu'da üst çubuktaki simgeden açılır
-- **Tarayıcı eklentisi (Chrome, Chromium, Brave, Edge; şimdilik yalnızca Linux):** giriş
+- **Tarayıcı eklentisi (Chrome, Chromium, Brave, Edge; Windows ve Linux):** giriş
   bilgilerini açık siteye doldurur ([ayrıntılar](apps/browser-extension/README.md))
 - **Otomatik yazma (yalnızca Windows):** Bir düğmeyle ya da genel kısayolla (varsayılan
   `Ctrl+Alt+A`) çalışır. Yalnızca başlığı doğrulanan pencereye yazar.
@@ -76,7 +76,7 @@ ve ayarlarınız korunur. Bu denetim Ayarlar'dan kapatılabilir.
 - **AppImage:** `LockAlperen_x.y.z_amd64.AppImage` dosyasını indirin, `chmod +x` ile
   çalıştırılabilir yapın ve açın. Kurulum ve yönetici izni gerekmez.
 
-### Tarayıcı eklentisi (isteğe bağlı, Linux)
+### Tarayıcı eklentisi (isteğe bağlı)
 
 1. LockAlperen'de **Ayarlar › Tarayıcı eklentisi › "Tarayıcı eklentisine izin ver"** seçeneğini
    açın ve tarayıcıyı yeniden başlatın.
@@ -93,7 +93,7 @@ Eklenti ana parolanızı hiçbir zaman sormaz; kasa yalnızca masaüstü uygulam
 |---|---|---|
 | Otomatik yazma ve genel kısayollar | Var | **Yok.** Wayland, başka bir pencereye tuş göndermeye izin vermiyor. Kopyalayıp yapıştırın. |
 | Ekran görüntüsünden gizleme | Var | **Yok.** X11'de de Wayland'de de böyle bir ayar yok. |
-| Tarayıcı eklentisi | Henüz yok | Var |
+| Tarayıcı eklentisi | Var (named pipe) | Var (Unix soketi) |
 | Otomatik kilit | Boşta kalma, Win+L, uyku, oturum kapatma | Boşta kalma (GNOME/KDE), ekran kilidi, uyku, kapanma, kullanıcı değiştirme |
 | Arka plan simgesi | Saatin yanında | Üst çubukta. Ubuntu'da hazır gelir; başka masaüstlerinde AppIndicator uzantısı gerekebilir. |
 | Google erişiminin saklandığı yer | DPAPI ile şifreli | Sistem anahtarlığı (GNOME Keyring / KWallet) |
@@ -109,8 +109,8 @@ Uygulama yalnızca şu durumlarda ağa çıkar:
 - **Google Drive yedeği:** yalnızca hesap bağlanırsa. Drive'a yalnızca şifreli kasa dosyası
   gider.
 
-Tarayıcı eklentisi ağ kullanmaz. Uygulamayla yalnızca sizin kullanıcınıza açık bir yerel soketten,
-şifreli olarak konuşur.
+Tarayıcı eklentisi ağ kullanmaz. Uygulamayla yalnızca sizin kullanıcınıza açık bir yerel kanaldan
+(Linux'ta Unix soketi, Windows'ta named pipe), şifreli olarak konuşur.
 
 ## Güvenlik
 
@@ -131,7 +131,7 @@ bildirin.
 | KeePass içe ve dışa aktarma (KDBX 4) | ✅ KDBX 3.1 ve CSV içe aktarma yok |
 | İmzalı sürümler ve uygulama içi güncelleme | ✅ |
 | Linux (Ubuntu): `.deb` ve AppImage | ✅ CI'da derlenip test ediliyor. Gerçek masaüstünde kısmen denendi. |
-| Tarayıcı eklentisi (Chromium, yalnızca doldurma) | 🚧 Protokol testli, gerçek tarayıcıda denenmesi sürüyor. Windows desteği yok. |
+| Tarayıcı eklentisi (Chromium, yalnızca doldurma) | 🚧 Protokol testli (Windows ve Linux), gerçek tarayıcıda denenmesi sürüyor. |
 
 **Bilinçli olarak yapılmayanlar:** Windows Hello, mobil uygulama ve senkron sunucusu.
 **Henüz olmayanlar:** sızıntı kontrolü, Windows kod imzası, Linux'ta otomatik yazma.

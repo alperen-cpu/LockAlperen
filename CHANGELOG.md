@@ -1,5 +1,13 @@
 # Sürüm Notları
 
+## [Yayınlanmamış]
+
+- **Tarayıcı eklentisi Windows'ta.** Eklenti artık Windows masaüstü uygulamasıyla da çalışıyor.
+  Bağlantı, yalnızca sizin kullanıcınıza açık bir named pipe üzerinden (ağ yok, başka
+  bilgisayardan erişim yok); Chrome, Chromium, Brave ve Edge için kayıt defteri girişleri
+  kullanıcıya özel yazılıyor (yönetici izni gerekmez). Kimlik doğrulama Linux'takiyle aynı Noise
+  eşleştirmesi. Gerçek tarayıcıda henüz denenmedi; testler Windows'ta yerel olarak geçti.
+
 ## [0.11.0] - 2026-11-25: açık kalan güvenlik maddeleri
 
 - **Linux: WebKit süreçlerinin belleği korunuyor.** Gösterilen parola ve düzenlenen kayıt WebKit

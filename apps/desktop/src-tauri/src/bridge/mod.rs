@@ -4,12 +4,12 @@
 //! - `conn.rs`: one connection (Noise XX, pairing code, requests).
 //! - `store.rs`: `bridge.json` (on/off, app key, pairings, approvals).
 //! - `linux.rs`: Unix socket, native host relay, browser manifests.
+//! - `windows.rs`: named pipe, native host relay, registry entries.
 //!
 //! Off by default (Settings › Tarayıcı eklentisi). The extension lives in
-//! `apps/browser-extension`. Windows transport (named pipe + registry) is
-//! not built yet: there the settings page says so.
+//! `apps/browser-extension`.
 
-#![cfg_attr(not(target_os = "linux"), allow(dead_code))]
+#![cfg_attr(not(any(target_os = "linux", windows)), allow(dead_code))]
 
 pub mod conn;
 pub mod origin;
@@ -17,6 +17,12 @@ pub mod store;
 
 #[cfg(target_os = "linux")]
 pub mod linux;
+#[cfg(windows)]
+pub mod windows;
+
+/// The app identifier (tauri.conf.json). The Windows native host needs it
+/// before Tauri starts, to find the pipe; a test keeps the two equal.
+pub const IDENTIFIER: &str = "com.alperen.lockalperen";
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -301,12 +307,32 @@ impl conn::Host for RealHost {
     }
 }
 
-/// Starts listening (Linux) if the integration is on. Idempotent.
+/// Starts listening if the integration is on. Idempotent.
 pub fn start(app: &AppHandle) {
     let bridge = app.state::<Bridge>().inner().clone();
     if bridge.enabled() && !bridge.with(|st| st.listening).unwrap_or(true) {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", windows))]
         listen(app, bridge);
+    }
+}
+
+#[cfg(windows)]
+fn listen(app: &AppHandle, bridge: Bridge) {
+    let Some(name) = windows::pipe_name(&app.config().identifier) else {
+        return;
+    };
+    let host = Arc::new(RealHost {
+        app: app.clone(),
+        bridge: bridge.clone(),
+    });
+    let r = windows::listen(&name, move |stream| {
+        let _ = conn::serve(stream, host.as_ref());
+    });
+    match r {
+        Ok(()) => {
+            bridge.with(|st| st.listening = true);
+        }
+        Err(_) => eprintln!("LockAlperen: browser bridge could not listen"),
     }
 }
 
@@ -341,7 +367,7 @@ pub struct PairView {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
-    /// False on platforms without a transport yet (Windows).
+    /// False on platforms without a transport (neither Linux nor Windows).
     supported: bool,
     enabled: bool,
     extension_id: &'static str,
@@ -370,7 +396,9 @@ fn status(app: &AppHandle) -> Status {
         .unwrap_or_default();
     #[cfg(target_os = "linux")]
     let (supported, browsers) = (true, linux::installed(&app.config().identifier));
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    let (supported, browsers) = (true, windows::installed(&app.config().identifier));
+    #[cfg(not(any(target_os = "linux", windows)))]
     let (supported, browsers) = (false, Vec::new());
     Status {
         supported,
@@ -388,22 +416,26 @@ pub fn bridge_status(app: AppHandle) -> Status {
 
 #[tauri::command]
 pub fn bridge_set_enabled(app: AppHandle, on: bool) -> Result<Status, String> {
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", windows)))]
     {
         let _ = (&app, on);
-        Err("Tarayıcı eklentisi şimdilik yalnızca Linux'ta destekleniyor.".into())
+        Err("Tarayıcı eklentisi bu işletim sisteminde desteklenmiyor.".into())
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     {
+        #[cfg(target_os = "linux")]
+        use linux as platform;
+        #[cfg(windows)]
+        use windows as platform;
         let data = app
             .path()
             .app_local_data_dir()
             .map_err(|_| crate::INTERNAL.to_owned())?;
         let id = app.config().identifier.clone();
         if on {
-            linux::install(&data, &id, EXTENSION_ID)?;
+            platform::install(&data, &id, EXTENSION_ID)?;
         } else {
-            linux::uninstall(&data, &id);
+            platform::uninstall(&data, &id);
         }
         app.state::<Bridge>().with(|st| {
             st.store.enabled = on;
@@ -427,6 +459,13 @@ pub fn bridge_revoke(app: AppHandle, id: String) -> Status {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn identifier_matches_tauri_conf() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../../tauri.conf.json")).expect("tauri.conf.json");
+        assert_eq!(conf["identifier"], IDENTIFIER);
+    }
 
     #[test]
     fn ids_and_short_text() {

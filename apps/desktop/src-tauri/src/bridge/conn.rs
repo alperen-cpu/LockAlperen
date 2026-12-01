@@ -384,12 +384,30 @@ fn handle(host: &impl Host, pair: &str, req: &Request) -> Result<serde_json::Val
     }
 }
 
-// Unix sockets stand in for the transport; the protocol itself is the same
-// on every platform.
-#[cfg(all(test, unix))]
+// A local stream pair stands in for the transport (Unix socket pair, or a
+// loopback TCP pair on Windows); the protocol itself is the same everywhere.
+#[cfg(test)]
 pub(crate) mod tests {
     use super::*;
     use std::cell::RefCell;
+
+    #[cfg(unix)]
+    pub type TestStream = TestStream;
+    #[cfg(windows)]
+    pub type TestStream = std::net::TcpStream;
+
+    #[cfg(unix)]
+    fn stream_pair() -> (TestStream, TestStream) {
+        TestStream::pair().unwrap()
+    }
+
+    #[cfg(windows)]
+    fn stream_pair() -> (TestStream, TestStream) {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let a = TestStream::connect(l.local_addr().unwrap()).unwrap();
+        let (b, _) = l.accept().unwrap();
+        (a, b)
+    }
 
     /// An in-memory host: one paired key, one entry for https://site.com.
     pub struct Fake {
@@ -487,7 +505,7 @@ pub(crate) mod tests {
     /// The extension's side, with snow (the JS one is tested in
     /// `noise_interop`).
     pub struct Client {
-        pub stream: std::os::unix::net::UnixStream,
+        pub stream: TestStream,
         pub t: Option<snow::TransportState>,
         pub code: String,
         pub app_key: Vec<u8>,
@@ -496,7 +514,7 @@ pub(crate) mod tests {
 
     impl Client {
         pub fn connect(
-            stream: std::os::unix::net::UnixStream,
+            stream: TestStream,
             key: &[u8],
             intent: &str,
         ) -> io::Result<(Client, serde_json::Value)> {
@@ -578,8 +596,8 @@ pub(crate) mod tests {
         vec![seed; 32]
     }
 
-    fn run(host: Fake, f: impl FnOnce(std::os::unix::net::UnixStream) + Send + 'static) -> Fake {
-        let (mut a, b) = std::os::unix::net::UnixStream::pair().unwrap();
+    fn run(host: Fake, f: impl FnOnce(TestStream) + Send + 'static) -> Fake {
+        let (mut a, b) = stream_pair();
         let client = std::thread::spawn(move || f(b));
         let _ = serve(&mut a, &host);
         drop(a);
@@ -594,6 +612,8 @@ pub(crate) mod tests {
         let host = run(host, move |s| {
             let (c, first) = Client::connect(s, &ext_key(1), "pair").unwrap();
             assert_eq!(first["paired"], true);
+            // The key the extension pins is the app's real public key.
+            assert_eq!(c.app_key, snow_public(&[9u8; 32]));
             tx.send(c.code.clone()).unwrap();
         });
         let ext_code = rx.recv().unwrap();
