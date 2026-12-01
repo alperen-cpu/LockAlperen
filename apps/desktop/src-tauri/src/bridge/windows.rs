@@ -140,8 +140,11 @@ impl UserOnly {
         let sid = user_sid()
             .and_then(|s| sid_string(&s))
             .ok_or_else(|| io::Error::other("no user SID"))?;
-        // Protected DACL with a single entry: generic all for this user.
-        let sddl = wide(&format!("D:P(A;;GA;;;{sid})"));
+        // Owner: this user, set explicitly (an elevated process would
+        // otherwise give new objects the Administrators group as owner, and
+        // the host's owner check would refuse the pipe). Protected DACL with
+        // a single entry: generic all for this user.
+        let sddl = wide(&format!("O:{sid}D:P(A;;GA;;;{sid})"));
         let mut sd: PSECURITY_DESCRIPTOR = std::ptr::null_mut();
         // SAFETY: NUL-terminated SDDL; out-pointer freed in Drop.
         let ok = unsafe {
