@@ -392,7 +392,7 @@ pub(crate) mod tests {
     use std::cell::RefCell;
 
     #[cfg(unix)]
-    pub type TestStream = TestStream;
+    pub type TestStream = std::os::unix::net::UnixStream;
     #[cfg(windows)]
     pub type TestStream = std::net::TcpStream;
 
