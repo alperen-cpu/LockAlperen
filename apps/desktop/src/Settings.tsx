@@ -734,7 +734,7 @@ function BrowserPanel(props: {
   if (!st.supported) {
     return (
       <section className="set-card pad">
-        <p className="muted small">Tarayıcı eklentisi şimdilik yalnızca Linux sürümünde var.</p>
+        <p className="muted small">Tarayıcı eklentisi bu işletim sisteminde desteklenmiyor.</p>
       </section>
     );
   }
