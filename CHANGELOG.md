@@ -1,6 +1,6 @@
 # Sürüm Notları
 
-## [Yayınlanmamış]
+## [0.12.0] - 2026-12-01: tarayıcı eklentisi Windows'ta
 
 - **Tarayıcı eklentisi Windows'ta.** Eklenti artık Windows masaüstü uygulamasıyla da çalışıyor.
   Bağlantı, yalnızca sizin kullanıcınıza açık bir named pipe üzerinden (ağ yok, başka
