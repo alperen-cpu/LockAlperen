@@ -1,6 +1,6 @@
 # Sürüm Notları
 
-## [Yayınlanmadı]
+## [0.13.0] - 2026-12-22: KDBX 3.1 ve CSV içe aktarma, uyumluluk testleri, güvenlik güncellemeleri
 
 - **KeePass 3.1 (KDBX 3.1) içe aktarma.** KeePass 2.35'ten eski sürümlerin kasaları artık
   doğrudan içe aktarılıyor. Dosyanın başlığı içe aktarmadan önce alan alan denetleniyor; KeePass
