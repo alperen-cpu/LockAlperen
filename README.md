@@ -80,6 +80,7 @@ tek bir şifreli `.lav` dosyasıdır.
 **KeePass ile uyum**
 - KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4)
 - Alan referansları (`{REF:…}`), kayda özel otomatik yazma dizileri, KeePass seçenekleri
+- CSV içe aktarma: Chrome/Edge/Brave, Firefox, Bitwarden, KeePassXC ve 1Password dışa aktarımları
 - CSV dışa aktarma ve yazdırılabilir acil durum sayfası
 
 **Yedek ve güncelleme**
@@ -169,7 +170,8 @@ bildirin.
 |---|---|
 | Kasa formatı, kriptografi, çekirdek kütüphane (`lav-core`) | ✅ |
 | Masaüstü uygulaması (Windows) | ✅ |
-| KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4) | ✅ CSV içe aktarma yok |
+| KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4) | ✅ |
+| CSV içe aktarma (Chrome, Firefox, Bitwarden, KeePassXC, 1Password) | ✅ |
 | İmzalı sürümler ve uygulama içi güncelleme | ✅ |
 | Linux (Ubuntu): `.deb` ve AppImage | ✅ CI'da derlenip test ediliyor. Gerçek masaüstünde kısmen denendi. |
 | Tarayıcı eklentisi (Chromium, yalnızca doldurma) | 🚧 Protokol testli (Windows ve Linux), gerçek tarayıcıda denenmesi sürüyor. |

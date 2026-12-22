@@ -49,6 +49,7 @@ fn main() {
             "password_health",
             "pick_kdbx_file",
             "import_kdbx",
+            "import_csv",
             "pick_keyfile",
             "clear_keyfile",
             "entry_extras",

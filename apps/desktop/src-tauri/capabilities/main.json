@@ -26,6 +26,7 @@
     "allow-password-health",
     "allow-pick-kdbx-file",
     "allow-import-kdbx",
+    "allow-import-csv",
     "allow-pick-keyfile",
     "allow-clear-keyfile",
     "allow-entry-extras",
