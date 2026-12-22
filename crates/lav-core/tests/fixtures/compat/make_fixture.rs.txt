@@ -1,0 +1,103 @@
+//! Writes compatibility fixtures with THIS version of lav-core.
+//! Usage: cargo run --example make_fixture -- <out-dir> <tag>
+use lav_core::{Attachment, CustomField, Entry, EntryVersion, KdfParams, SecretBytes, SecretString, Vault};
+
+const FULL: bool = true; // set to true for versions with the newer fields
+const T: i64 = 1_767_225_600; // 2026-01-01T00:00:00Z
+
+fn kdf() -> KdfParams {
+    KdfParams { memory_kib: KdfParams::MIN_MEMORY_KIB, iterations: KdfParams::MIN_ITERATIONS, parallelism: 1 }
+}
+
+fn fill(v: &mut Vault) {
+    let root = v.data.root;
+    let web = v.data.add_group(root, "Web siteleri").unwrap();
+    let sub = v.data.add_group(web, "İç içe klasör ğüşıöç").unwrap();
+    for g in v.data.groups.iter_mut() {
+        g.created = T;
+        g.modified = T + 1;
+        if g.id == web {
+            g.icon = Some("globe".into());
+        }
+    }
+    let mut e = Entry::new(web, "Örnek site");
+    e.username = "ayse@ornek.com.tr".into();
+    e.password = SecretString::from("p@ss wörd \u{1F511} \"quoted\"");
+    e.url = "https://ornek.com.tr/giris?x=1&y=2".into();
+    e.notes = SecretString::from("Satır 1\nSatır 2\n\tsekme");
+    e.totp = Some(SecretString::from("otpauth://totp/Ornek:ayse?secret=JBSWY3DPEHPK3PXP&issuer=Ornek"));
+    e.tags = vec!["iş".into(), "önemli".into()];
+    e.fields = vec![
+        CustomField { name: "PIN".into(), value: SecretString::from("1234"), protected: true },
+        CustomField { name: "Müşteri no".into(), value: SecretString::from("987654"), protected: false },
+    ];
+    e.attachments = vec![Attachment { name: "kurtarma.txt".into(), data: SecretBytes::new((0u8..=255).collect()) }];
+    e.favorite = true;
+    e.expires = Some(T + 86_400 * 365);
+    e.created = T;
+    e.modified = T + 100;
+    e.history = vec![EntryVersion {
+        title: "Eski başlık".into(),
+        username: "eski".into(),
+        password: SecretString::from("eski-parola"),
+        url: "http://eski.example".into(),
+        notes: SecretString::from(""),
+        totp: None,
+        fields: vec![],
+        modified: T + 50,
+    }];
+    if FULL {
+        full_entry(&mut e);
+    }
+    v.data.add_entry(e).unwrap();
+
+    let mut plain = Entry::new(sub, "Boş alanlı kayıt");
+    plain.created = T;
+    plain.modified = T;
+    v.data.add_entry(plain).unwrap();
+    v.data.created = T;
+    v.data.modified = T + 200;
+    if FULL {
+        full_vault(v);
+    }
+}
+
+// FULL-ONLY
+fn full_entry(e: &mut Entry) {
+    e.icon = Some(lav_core::EntryIcon { png: vec![0x89, b'P', b'N', b'G', 1, 2, 3], fetched: T + 10 });
+    e.icon_on_request = true;
+    e.autotype = Some(lav_core::model::AutoTypeConfig {
+        sequence: "{USERNAME}{TAB}{PASSWORD}{ENTER}".into(),
+        window: "*Örnek*".into(),
+        enabled: false,
+    });
+    e.fg_color = Some("#c62828".into());
+    e.bg_color = Some("#fff3c4".into());
+    e.moved = T + 60;
+}
+fn full_vault(v: &mut Vault) {
+    v.data.description = "Açıklama metni".into();
+    v.data.history_limit = Some(7);
+    v.data.deleted = vec![lav_core::model::Tombstone {
+        id: uuid::Uuid::from_u128(0x1234_5678_9abc_def0_1234_5678_9abc_def0),
+        at: T + 70,
+    }];
+    for g in v.data.groups.iter_mut() {
+        g.moved = T + 5;
+    }
+}
+// END FULL-ONLY
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let (out, tag) = (std::path::Path::new(&args[1]), &args[2]);
+    let mut v = Vault::create("Uyumluluk kasası", "uyumluluk-parolası-ğüş", None, kdf()).unwrap();
+    fill(&mut v);
+    v.save_file(&out.join(format!("{tag}-password.lav"))).unwrap();
+
+    let keyfile: Vec<u8> = (0u8..64).map(|i| i.wrapping_mul(37).wrapping_add(11)).collect();
+    let mut k = Vault::create("Anahtar dosyalı", "anahtar-parolası", Some(&keyfile), kdf()).unwrap();
+    fill(&mut k);
+    k.save_file(&out.join(format!("{tag}-keyfile.lav"))).unwrap();
+    println!("ok {tag}");
+}
