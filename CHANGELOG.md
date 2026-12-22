@@ -12,6 +12,10 @@
 - **CSV içe aktarma.** Ayarlar › İçe ve dışa aktarma › "CSV'den içe aktar". Chrome, Edge, Brave,
   Firefox, Bitwarden, KeePassXC ve 1Password'ün CSV dışa aktarımları ile LockAlperen'in kendi CSV'si
   tanınır. Bitwarden ve KeePassXC klasörleri korunur; Excel'in noktalı virgüllü CSV'si de okunur.
+- **Güvenlik: bağımlılık güncellemeleri.** Tarayıcı eklentisi köprüsünün kullandığı `snow`
+  0.10.3 (RUSTSEC-2026-0626: hatalı el sıkışmadan sonra şifreleme durumu geri alınmıyordu) ve onunla
+  `curve25519-dalek` 5.1 (RUSTSEC-2026-0620); `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650,
+  -0659). Geri çekilen `serde` 1.0.229 ve `pin-project-lite` 0.2.17 sürümleri de güncellendi.
 - **Doğrulanabilir indirmeler.** Sürümlerde `SHA256SUMS` ve GitHub derleme kaynağı kaydı
   (`gh attestation verify`) yer alıyor; README'de nasıl denetleneceği anlatılıyor.
 - **Kasa formatı uyumluluk testleri.** 0.2.0 ve 0.12.0 sürümlerinin kendi koduyla üretilmiş
