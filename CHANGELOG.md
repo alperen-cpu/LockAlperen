@@ -1,5 +1,13 @@
 # Sürüm Notları
 
+## [Yayınlanmadı]
+
+- **Koyu temada renkli kayıtlar okunmuyordu.** Kayda açık bir arka plan rengi verilmişse (KeePass'ten
+  gelen renkler genelde böyle) başlık açık zemine açık renkle yazılıyordu. Yazı rengi artık
+  arka plana göre seçiliyor; seçilen yazı rengi zeminde okunmuyorsa yerine siyah, beyaz ya da
+  temanın kendi rengi kullanılıyor.
+- README'ye ekran görüntüleri ve kısa bir tanıtım eklendi.
+
 ## [0.12.0] - 2026-12-01: tarayıcı eklentisi Windows'ta
 
 - **Tarayıcı eklentisi Windows'ta.** Eklenti artık Windows masaüstü uygulamasıyla da çalışıyor.

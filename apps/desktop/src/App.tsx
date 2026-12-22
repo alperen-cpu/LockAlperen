@@ -740,15 +740,73 @@ const SCOPE_LABELS: [keyof SearchScope, string][] = [
   ["fields", "Özel alanlar (gizli olmayan)"],
 ];
 
-/** Inline colours of an entry row (KeePass entry colours). Rust only lets
- *  "#rrggbb" through. */
-function entryStyle(e: EntrySummary, active: boolean): React.CSSProperties | undefined {
-  if (!e.fgColor && !e.bgColor) return undefined;
-  return {
-    color: e.fgColor ?? undefined,
-    backgroundColor: active ? undefined : (e.bgColor ?? undefined),
-    boxShadow: e.bgColor ? `inset 4px 0 0 ${e.bgColor}` : undefined,
+type Rgb = [number, number, number];
+
+/** "#rrggbb" (all Rust lets through) or null. */
+function parseHex(c: string | null | undefined): Rgb | null {
+  const m = c ? /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c.trim()) : null;
+  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+}
+
+/** WCAG relative luminance. */
+function luminance([r, g, b]: Rgb): number {
+  const ch = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
+  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+}
+
+/** WCAG contrast ratio, 1 to 21. */
+function contrast(a: Rgb, b: Rgb): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const toHex = (c: Rgb) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i] * t + b[i] * (1 - t)) as Rgb;
+
+/** Large-text WCAG level: titles are bold, so 3:1 is enough to read them. */
+const MIN_CONTRAST = 3;
+
+/** The theme colour behind a row right now (light or dark theme). */
+function themeColor(name: "--surface" | "--selected"): Rgb | null {
+  return parseHex(getComputedStyle(document.documentElement).getPropertyValue(name));
+}
+
+/**
+ * Inline colours of an entry row (KeePass entry colours). The colours were
+ * often chosen for a light background (KeePass has no dark theme), so the
+ * text must stay readable on whatever is actually behind it:
+ * - with a background colour: the chosen text colour if it reads on it,
+ *   otherwise black or white; the row's secondary text follows;
+ * - without one (or on the selected row): the chosen text colour only if it
+ *   reads on the theme's background, otherwise the theme's own.
+ */
+function entryStyle(e: EntrySummary, active: boolean): React.CSSProperties | undefined {
+  const fg = parseHex(e.fgColor);
+  const bg = parseHex(e.bgColor);
+  if (!fg && !bg) return undefined;
+  const bar = bg ? `inset 4px 0 0 ${toHex(bg)}` : undefined;
+  if (bg && !active) {
+    const dark: Rgb = [21, 24, 30];
+    const light: Rgb = [255, 255, 255];
+    const text =
+      fg && contrast(fg, bg) >= MIN_CONTRAST
+        ? fg
+        : contrast(dark, bg) >= contrast(light, bg)
+          ? dark
+          : light;
+    const vars = {
+      "--fg": toHex(text),
+      "--fg-2": toHex(mix(text, bg, 0.85)),
+      "--muted": toHex(mix(text, bg, 0.7)),
+    } as React.CSSProperties;
+    return { ...vars, color: toHex(text), backgroundColor: toHex(bg), boxShadow: bar };
+  }
+  const behind = themeColor(active ? "--selected" : "--surface");
+  const readable = fg && (!behind || contrast(fg, behind) >= MIN_CONTRAST);
+  return { color: readable ? toHex(fg) : undefined, boxShadow: bar };
 }
 
 const DETAIL_W_KEY = "lockalperen.detailWidth";

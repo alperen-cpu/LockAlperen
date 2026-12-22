@@ -1,11 +1,52 @@
-# LockAlperen 🔒
+<div align="center">
 
-Windows ve Linux (Ubuntu masaüstü) için yerel, açık kaynaklı bir parola yöneticisi; KeePass'e
-modern bir alternatif. Sunucu, hesap ve telemetri yok. Kasanız, istediğiniz yerde duran tek bir
-şifreli `.lav` dosyasıdır.
+<img src="apps/desktop/app-icon.png" width="96" height="96" alt="">
+
+# LockAlperen
+
+**Windows ve Linux için yerel, açık kaynaklı parola yöneticisi.**<br>
+KeePass'e modern bir alternatif: sunucu, hesap ve telemetri yok. Kasanız, istediğiniz yerde duran
+tek bir şifreli `.lav` dosyasıdır.
+
+[![Son sürüm](https://img.shields.io/github/v/release/alperen-cpu/LockAlperen?label=s%C3%BCr%C3%BCm&color=0b8a68)](https://github.com/alperen-cpu/LockAlperen/releases/latest)
+[![CI](https://github.com/alperen-cpu/LockAlperen/actions/workflows/ci.yml/badge.svg)](https://github.com/alperen-cpu/LockAlperen/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Ubuntu-555)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-555)](#lisans)
+
+[**İndir**](https://github.com/alperen-cpu/LockAlperen/releases/latest) ·
+[Kurulum](#kurulum) · [Güvenlik](#güvenlik) · [Sürüm notları](CHANGELOG.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ana-ekran-koyu.png">
+  <img src="docs/screenshots/ana-ekran.png" width="900" alt="LockAlperen ana ekranı: solda klasörler ve etiketler, ortada kayıt listesi, sağda seçili kaydın kullanıcı adı, parolası ve doğrulama kodu">
+</picture>
+
+</div>
 
 > ⚠️ Proje hâlâ genç. Kasanızın yedeğini alın ve en önemli parolalarınızı şimdilik yalnızca bu
 > uygulamaya emanet etmeyin.
+
+### Neden LockAlperen?
+
+- **Her şey sizde:** bulut hesabı yok, kasa yalnızca bilgisayarınızda. Yedek isterseniz Drive'a
+  yalnızca şifreli dosya gider.
+- **Güçlü şifreleme:** Argon2id ve XChaCha20-Poly1305. Parolalar arayüze ancak siz
+  gösterdiğinizde ya da kaydı düzenlerken gelir; kopyalanan değer pano geçmişine girmez.
+- **KeePass'ten geçmesi kolay:** KDBX 4 kasanızı içe aktarın; kısayollar ve alan referansları
+  tanıdık.
+- **Açık ve denetlenebilir:** rakiplerde son 10 yılda çıkan açıklarla karşılaştırılarak test
+  edildi ([rapor](docs/SECURITY_COMPARISON_2026-11.md)).
+
+## Ekran görüntüleri
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/duzenleyici.png" alt="Kayıt düzenleyici ve parola üretici"> | <img src="docs/screenshots/parola-sagligi.png" alt="Parola sağlığı: zayıf, tekrar eden ve süresi dolmuş parolalar"> |
+| **Kayıt düzenleyici ve parola üretici** | **Parola sağlığı** (koyu tema) |
+| <img src="docs/screenshots/kilit.png" alt="Kilit ekranı ve son kullanılan kasalar"> | <img src="docs/screenshots/ayarlar.png" alt="Güvenlik ayarları"> |
+| **Kilit ekranı ve son kasalar** (koyu tema) | **Ayarlar** |
+
+<sub>Görüntülerdeki kayıtlar örnektir; gerçek bir kasaya ait değildir.</sub>
 
 **İçindekiler:** [Özellikler](#özellikler) · [Kurulum](#kurulum) ·
 [Windows ve Linux farkları](#windows-ve-linux-farkları) · [Ağ bağlantıları](#ağ-bağlantıları) ·
@@ -176,4 +217,6 @@ Adımlar [docs/UPDATES.md](docs/UPDATES.md)'de.
 - [Tarayıcı eklentisi](apps/browser-extension/README.md)
 - [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md) (Font Awesome simgeleri, CC BY 4.0)
 
-Lisans: MIT.
+## Lisans
+
+MIT.
