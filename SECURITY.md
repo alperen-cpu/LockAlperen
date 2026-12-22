@@ -100,4 +100,6 @@ Durum 2026-11-17 itibarıyla. Ayrıntı ve doğrulamalar: [apps/desktop/README.m
 
 ## Açık bildirme
 
-Bir güvenlik açığı bulursanız lütfen herkese açık bir issue açmak yerine depo sahibine özel olarak bildirin.
+Bir güvenlik açığı bulursanız lütfen herkese açık bir issue açmak yerine
+[özel olarak bildirin](https://github.com/alperen-cpu/LockAlperen/security/advisories/new)
+(GitHub › Security › Report a vulnerability). Bildirim yalnızca depo sahibine görünür.

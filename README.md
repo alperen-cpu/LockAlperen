@@ -24,7 +24,7 @@ tek bir şifreli `.lav` dosyasıdır.
 </div>
 
 > ⚠️ Proje hâlâ genç. Kasanızın yedeğini alın ve en önemli parolalarınızı şimdilik yalnızca bu
-> uygulamaya emanet etmeyin.
+> uygulamaya emanet etmeyin. 1.0 için neyin eksik olduğu: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Neden LockAlperen?
 
@@ -224,7 +224,8 @@ Adımlar [docs/UPDATES.md](docs/UPDATES.md)'de.
 
 ## Belgeler
 
-- [Sürüm notları](CHANGELOG.md)
+- [Sürüm notları](CHANGELOG.md) ve [1.0 yolu](docs/ROADMAP.md)
+- [Katkı rehberi](CONTRIBUTING.md)
 - [Dosya formatı](docs/FORMAT.md)
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Güvenlik](SECURITY.md) ve [rakip karşılaştırması](docs/SECURITY_COMPARISON_2026-11.md)
