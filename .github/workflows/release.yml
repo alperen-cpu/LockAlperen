@@ -130,9 +130,12 @@ jobs:
   publish:
     needs: [windows, linux]
     runs-on: ubuntu-latest
-    # The only job in the repository that may write: it creates the release.
+    # The only job in the repository that may write: it creates the release
+    # and the build provenance attestation (Sigstore, via GitHub OIDC).
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     defaults:
       run:
         shell: pwsh
@@ -185,6 +188,28 @@ jobs:
           } | ConvertTo-Json -Depth 5 | Set-Content latest.json -Encoding utf8NoBOM
           Get-Content latest.json
 
+      # Anyone can check a download without our tools:
+      #   sha256sum -c SHA256SUMS --ignore-missing
+      #   gh attestation verify <file> --repo alperen-cpu/LockAlperen
+      - name: Write SHA256SUMS
+        run: |
+          $v = $env:TAG.Substring(1)
+          $names = "LockAlperen_${v}_x64-setup.exe", "LockAlperen_${v}_amd64.deb", "LockAlperen_${v}_amd64.AppImage"
+          $lines = foreach ($n in $names) {
+            $h = (Get-FileHash -Algorithm SHA256 (Join-Path dist $n)).Hash.ToLower()
+            "$h  $n"
+          }
+          [IO.File]::WriteAllText("SHA256SUMS", (($lines -join "`n") + "`n"))
+          Get-Content SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/LockAlperen_*_x64-setup.exe
+            dist/LockAlperen_*_amd64.deb
+            dist/LockAlperen_*_amd64.AppImage
+
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -194,7 +219,7 @@ jobs:
             "dist/LockAlperen_${v}_x64-setup.exe", "dist/LockAlperen_${v}_x64-setup.exe.sig",
             "dist/LockAlperen_${v}_amd64.deb", "dist/LockAlperen_${v}_amd64.deb.sig",
             "dist/LockAlperen_${v}_amd64.AppImage", "dist/LockAlperen_${v}_amd64.AppImage.sig",
-            "latest.json"
+            "latest.json", "SHA256SUMS"
           )
           gh release create $env:TAG --repo $env:GITHUB_REPOSITORY --draft --verify-tag `
             --title "LockAlperen $v" --generate-notes @files

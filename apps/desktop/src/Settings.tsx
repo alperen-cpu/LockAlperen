@@ -91,7 +91,7 @@ const CATEGORIES: { id: Category; label: string; intro: string }[] = [
   {
     id: "data",
     label: "İçe ve dışa aktarma",
-    intro: "KeePass kasalarını alın ya da kayıtlarınızı dışa aktarın.",
+    intro: "KeePass ya da CSV ile kayıt alın, kayıtlarınızı dışa aktarın.",
   },
 ];
 
@@ -234,6 +234,29 @@ export function SettingsPage(props: {
           : `${fetched} ikon indirildi` +
               (failed > 0 ? `, ${failed} sitede ikon bulunamadı.` : "."),
       );
+    } catch (e) {
+      setError(api.errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importCsvNow() {
+    setBusy(true);
+    setMsg(null);
+    setError(null);
+    try {
+      const r = await api.importCsv();
+      if (r) {
+        props.onEntries(r.entries);
+        const s = r.summary;
+        setMsg(
+          `${s.source} biçiminde ${s.entries} kayıt "${s.folder}" klasörüne eklendi` +
+            (s.totp > 0 ? `, ${s.totp} TOTP` : "") +
+            (s.customFields > 0 ? `, ${s.customFields} özel alan` : "") +
+            ". CSV dosyası şifresizdir; işiniz bittiyse silin.",
+        );
+      }
     } catch (e) {
       setError(api.errorText(e));
     } finally {
@@ -609,11 +632,25 @@ export function SettingsPage(props: {
             <section className="set-card">
               <Row
                 title="KeePass'ten içe aktar"
-                text="KDBX 4 kasası. Kayıtlar yeni bir klasöre eklenir; KeePass dosyası değişmez."
+                text="KDBX 4 ya da 3.1 kasası. Kayıtlar yeni bir klasöre eklenir; KeePass dosyası değişmez."
               >
                 <button type="button" className="btn" onClick={props.onImport}>
                   <DownloadIcon />
                   İçe aktar…
+                </button>
+              </Row>
+              <Row
+                title="CSV'den içe aktar"
+                text="Chrome, Edge, Brave, Firefox, Bitwarden, KeePassXC ve 1Password'ün CSV dışa aktarımları ile LockAlperen'in kendi CSV'si. Kayıtlar yeni bir klasöre eklenir."
+              >
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => void importCsvNow()}
+                >
+                  <DownloadIcon />
+                  CSV seç…
                 </button>
               </Row>
             </section>

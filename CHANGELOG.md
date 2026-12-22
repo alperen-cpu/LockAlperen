@@ -1,7 +1,25 @@
 # Sürüm Notları
 
-## [Yayınlanmadı]
+## [0.13.0] - 2026-12-22: KDBX 3.1 ve CSV içe aktarma, uyumluluk testleri, güvenlik güncellemeleri
 
+- **KeePass 3.1 (KDBX 3.1) içe aktarma.** KeePass 2.35'ten eski sürümlerin kasaları artık
+  doğrudan içe aktarılıyor. Dosyanın başlığı içe aktarmadan önce alan alan denetleniyor; KeePass
+  kütüphanesi bazı bozuk KDBX 3 başlıklarında çöküyordu.
+- **Güvenlik: içe aktarmada sıkıştırılmış ekler.** Özel hazırlanmış bir KeePass dosyası çok
+  sayıda küçük sıkıştırılmış ek taşıyarak, her biri ayrı ayrı sınırın altında kalsa da toplamda
+  belleği tüketebiliyordu. Artık bir dosyadaki bütün sıkıştırılmış veri toplamda en fazla
+  384 MiB'a açılabiliyor.
+- **CSV içe aktarma.** Ayarlar › İçe ve dışa aktarma › "CSV'den içe aktar". Chrome, Edge, Brave,
+  Firefox, Bitwarden, KeePassXC ve 1Password'ün CSV dışa aktarımları ile LockAlperen'in kendi CSV'si
+  tanınır. Bitwarden ve KeePassXC klasörleri korunur; Excel'in noktalı virgüllü CSV'si de okunur.
+- **Güvenlik: bağımlılık güncellemeleri.** Tarayıcı eklentisi köprüsünün kullandığı `snow`
+  0.10.3 (RUSTSEC-2026-0626: hatalı el sıkışmadan sonra şifreleme durumu geri alınmıyordu) ve onunla
+  `curve25519-dalek` 5.1 (RUSTSEC-2026-0620); `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650,
+  -0659). Geri çekilen `serde` 1.0.229 ve `pin-project-lite` 0.2.17 sürümleri de güncellendi.
+- **Doğrulanabilir indirmeler.** Sürümlerde `SHA256SUMS` ve GitHub derleme kaynağı kaydı
+  (`gh attestation verify`) yer alıyor; README'de nasıl denetleneceği anlatılıyor.
+- **Kasa formatı uyumluluk testleri.** 0.2.0 ve 0.12.0 sürümlerinin kendi koduyla üretilmiş
+  kasalar depoda duruyor; her değişiklikte bugünkü kodla açılıp her alanı denetleniyor.
 - **Koyu temada renkli kayıtlar okunmuyordu.** Kayda açık bir arka plan rengi verilmişse (KeePass'ten
   gelen renkler genelde böyle) başlık açık zemine açık renkle yazılıyordu. Yazı rengi artık
   arka plana göre seçiliyor; seçilen yazı rengi zeminde okunmuyorsa yerine siyah, beyaz ya da

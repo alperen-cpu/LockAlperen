@@ -452,6 +452,21 @@ export const pickKdbxFile = () => invoke<string | null>("pick_kdbx_file");
 export const importKdbx = (password: string) =>
   invoke<{ summary: ImportSummary; entries: EntrySummary[] }>("import_kdbx", { password });
 
+export interface CsvImportSummary {
+  /** "Bitwarden", "Chrome / Edge / Brave", "Firefox", "KeePassXC", "1Password", "LockAlperen" or "CSV". */
+  source: string;
+  entries: number;
+  groups: number;
+  totp: number;
+  customFields: number;
+  skippedEmpty: number;
+  folder: string;
+}
+
+/** File picker in Rust, then the import; null = cancelled. */
+export const importCsv = () =>
+  invoke<{ summary: CsvImportSummary; entries: EntrySummary[] } | null>("import_csv");
+
 /** Key file picker (Rust holds the path). Returns the file name or null. */
 export const pickKeyfile = () => invoke<string | null>("pick_keyfile");
 

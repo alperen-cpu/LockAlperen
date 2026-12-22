@@ -1,0 +1,19 @@
+name: Özellik önerisi
+description: Yeni bir özellik ya da iyileştirme önerin.
+labels: ["öneri"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hangi sorunu çözüyor?
+      description: Şu an neyi yapamıyorsunuz ya da ne zor geliyor?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Önerdiğiniz çözüm
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: KeePass, KeePassXC ya da başka bir yönetici bunu nasıl yapıyor?

@@ -24,7 +24,7 @@ tek bir şifreli `.lav` dosyasıdır.
 </div>
 
 > ⚠️ Proje hâlâ genç. Kasanızın yedeğini alın ve en önemli parolalarınızı şimdilik yalnızca bu
-> uygulamaya emanet etmeyin.
+> uygulamaya emanet etmeyin. 1.0 için neyin eksik olduğu: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Neden LockAlperen?
 
@@ -32,7 +32,7 @@ tek bir şifreli `.lav` dosyasıdır.
   yalnızca şifreli dosya gider.
 - **Güçlü şifreleme:** Argon2id ve XChaCha20-Poly1305. Parolalar arayüze ancak siz
   gösterdiğinizde ya da kaydı düzenlerken gelir; kopyalanan değer pano geçmişine girmez.
-- **KeePass'ten geçmesi kolay:** KDBX 4 kasanızı içe aktarın; kısayollar ve alan referansları
+- **KeePass'ten geçmesi kolay:** KeePass 2 kasanızı (KDBX 4 ya da 3.1) içe aktarın; kısayollar ve alan referansları
   tanıdık.
 - **Açık ve denetlenebilir:** rakiplerde son 10 yılda çıkan açıklarla karşılaştırılarak test
   edildi ([rapor](docs/SECURITY_COMPARISON_2026-11.md)).
@@ -78,8 +78,9 @@ tek bir şifreli `.lav` dosyasıdır.
   `Ctrl+Alt+A`) çalışır. Yalnızca başlığı doğrulanan pencereye yazar.
 
 **KeePass ile uyum**
-- KeePass (KDBX 4) içe ve dışa aktarma
+- KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4)
 - Alan referansları (`{REF:…}`), kayda özel otomatik yazma dizileri, KeePass seçenekleri
+- CSV içe aktarma: Chrome/Edge/Brave, Firefox, Bitwarden, KeePassXC ve 1Password dışa aktarımları
 - CSV dışa aktarma ve yazdırılabilir acil durum sayfası
 
 **Yedek ve güncelleme**
@@ -104,6 +105,20 @@ ve ayarlarınız korunur. Bu denetim Ayarlar'dan kapatılabilir.
 1. `LockAlperen_x.y.z_x64-setup.exe` dosyasını indirip çalıştırın. Yönetici yetkisi gerekmez.
 2. Kurulum dosyasında Windows kod imzası yok. Bu yüzden SmartScreen "tanınmayan uygulama"
    uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
+
+### İndirdiğiniz dosyayı doğrulama (isteğe bağlı)
+
+0.13.0'dan itibaren her sürümde `SHA256SUMS` dosyası ve GitHub'ın derleme kaynağı kaydı
+(build provenance) bulunur. Dosyanın değiştirilmediğini ve bu depodaki iş akışında
+derlendiğini şöyle denetleyebilirsiniz:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify LockAlperen_x.y.z_amd64.deb --repo alperen-cpu/LockAlperen
+```
+
+Uygulama içi güncellemeler bunu kendisi yapar: kurulum dosyasının imzası, uygulamanın içindeki
+anahtarla kurulumdan önce doğrulanır.
 
 ### Linux (Ubuntu 22.04 ve sonrası, x86-64)
 
@@ -169,7 +184,8 @@ bildirin.
 |---|---|
 | Kasa formatı, kriptografi, çekirdek kütüphane (`lav-core`) | ✅ |
 | Masaüstü uygulaması (Windows) | ✅ |
-| KeePass içe ve dışa aktarma (KDBX 4) | ✅ KDBX 3.1 ve CSV içe aktarma yok |
+| KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4) | ✅ |
+| CSV içe aktarma (Chrome, Firefox, Bitwarden, KeePassXC, 1Password) | ✅ |
 | İmzalı sürümler ve uygulama içi güncelleme | ✅ |
 | Linux (Ubuntu): `.deb` ve AppImage | ✅ CI'da derlenip test ediliyor. Gerçek masaüstünde kısmen denendi. |
 | Tarayıcı eklentisi (Chromium, yalnızca doldurma) | 🚧 Protokol testli (Windows ve Linux), gerçek tarayıcıda denenmesi sürüyor. |
@@ -208,7 +224,8 @@ Adımlar [docs/UPDATES.md](docs/UPDATES.md)'de.
 
 ## Belgeler
 
-- [Sürüm notları](CHANGELOG.md)
+- [Sürüm notları](CHANGELOG.md) ve [1.0 yolu](docs/ROADMAP.md)
+- [Katkı rehberi](CONTRIBUTING.md)
 - [Dosya formatı](docs/FORMAT.md)
 - [Tehdit modeli](docs/THREAT_MODEL.md)
 - [Güvenlik](SECURITY.md) ve [rakip karşılaştırması](docs/SECURITY_COMPARISON_2026-11.md)

@@ -67,6 +67,17 @@ fn parse_outer_header(data: &[u8]) -> Result<KDBX3Header, Kdbx3OuterHeaderError>
 
         pos += 3 + entry_length;
 
+        // LockAlperen patch: fixed-size fields must have their size; upstream
+        // reads them with byteorder, which panics on a short buffer.
+        let want = match entry_type {
+            3 | 10 => Some(4),
+            6 => Some(8),
+            _ => None,
+        };
+        if want.is_some_and(|n| entry_buffer.len() != n) {
+            return Err(Kdbx3OuterHeaderError::InvalidOuterHeaderEntry(entry_type));
+        }
+
         match entry_type {
             // END - finished parsing header
             0 => {

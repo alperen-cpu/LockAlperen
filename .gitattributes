@@ -1,0 +1,3 @@
+# Test vaults and key files are binary: never convert line endings.
+*.lav binary
+*.kdbx binary

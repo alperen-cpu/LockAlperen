@@ -20,6 +20,7 @@ mod browser;
 #[cfg_attr(target_os = "linux", path = "linux/clipboard.rs")]
 mod clipboard;
 mod confirm;
+mod csv_import;
 mod export;
 mod gdrive;
 #[cfg_attr(target_os = "linux", path = "linux/hardening.rs")]
@@ -1551,6 +1552,47 @@ async fn pick_kdbx_file(
 }
 
 #[derive(serde::Serialize)]
+struct CsvImported {
+    summary: csv_import::Summary,
+    entries: Vec<EntrySummary>,
+}
+
+/// Picks a CSV file and imports it into the open vault. None = cancelled.
+#[tauri::command]
+async fn import_csv(
+    app: AppHandle,
+    state: State<'_, Shared>,
+) -> Result<Option<CsvImported>, String> {
+    let picked = tauri::async_runtime::spawn_blocking(move || {
+        app.dialog()
+            .file()
+            .add_filter("CSV dosyası", &["csv", "txt"])
+            .blocking_pick_file()
+    })
+    .await
+    .map_err(|_| INTERNAL.to_owned())?;
+    let Some(picked) = picked else {
+        return Ok(None);
+    };
+    let path = picked.into_path().map_err(|_| INTERNAL.to_owned())?;
+    let shared = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        shared
+            .with(|s| {
+                let summary = s.import_csv(&path)?;
+                Ok(CsvImported {
+                    summary,
+                    entries: s.entries()?,
+                })
+            })
+            .and_then(|r| r)
+    })
+    .await
+    .map_err(|_| INTERNAL.to_owned())?
+    .map(Some)
+}
+
+#[derive(serde::Serialize)]
 struct Imported {
     summary: import::Summary,
     entries: Vec<EntrySummary>,
@@ -2054,6 +2096,7 @@ pub fn run() {
             totp_code,
             password_health,
             pick_kdbx_file,
+            import_csv,
             import_kdbx,
             pick_keyfile,
             clear_keyfile,

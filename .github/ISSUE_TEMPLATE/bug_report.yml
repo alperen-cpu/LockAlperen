@@ -1,0 +1,71 @@
+name: Hata bildirimi
+description: Bir şey beklendiği gibi çalışmıyor.
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Parola, kasa dosyası (`.lav`), anahtar dosyası, TOTP gizli anahtarı ya da kurtarma kodu
+        paylaşmayın.** Ekran görüntülerinde kayıtların görünmediğinden emin olun.
+        Güvenlik açığıysa bu formu değil, [özel bildirimi](https://github.com/alperen-cpu/LockAlperen/security/advisories/new) kullanın.
+  - type: input
+    id: version
+    attributes:
+      label: Sürüm
+      description: Ayarlar › Güncellemeler'de yazar.
+      placeholder: "0.13.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: İşletim sistemi
+      options:
+        - Windows 11
+        - Windows 10
+        - Ubuntu 24.04 ve sonrası
+        - Ubuntu 22.04
+        - Başka bir Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Kurulum türü
+      options:
+        - Windows kurulum dosyası (.exe)
+        - .deb
+        - AppImage
+        - Kaynaktan derleme
+  - type: dropdown
+    id: data
+    attributes:
+      label: Veri kaybı ya da kasa açılmıyor mu?
+      description: Evetse önce kasa klasöründeki `.bak` dosyasına dokunmayın; o, son kaydetmeden önceki sürümdür.
+      options:
+        - Hayır
+        - Evet, kasa açılmıyor
+        - Evet, kayıt ya da alan kayboldu
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Adımlar
+      description: Hatayı yeniden üretmek için ne yaptınız?
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen ve olan
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Ek bilgi
+      description: Hata mesajının tam metni, ekran görüntüsü (kayıtlar görünmeden).

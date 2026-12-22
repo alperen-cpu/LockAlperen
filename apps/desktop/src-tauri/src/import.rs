@@ -1,8 +1,10 @@
-//! KeePass (KDBX 4) import (SECURITY_AUDIT §6, "KDBX içe aktarma").
+//! KeePass (KDBX 4 and 3.1) import (SECURITY_AUDIT §6, "KDBX içe aktarma").
 //!
 //! The file is untrusted. Before the `keepass` crate sees it, we read the
 //! outer header ourselves and refuse:
-//! - anything but KDBX 4 (no KDBX 3.1 / KDB),
+//! - anything but KDBX 4 or 3.x (no KeePass 1 .kdb, no KDBX 2),
+//! - KDBX 3 headers whose fixed-size fields have the wrong size (the crate
+//!   would panic on some of them; see vendor/keepass/LOCKALPEREN.md),
 //! - files over MAX_KDBX_BYTES,
 //! - KDF parameters that would cost unbounded memory or time (the crate does
 //!   not limit them: a crafted file could ask for terabytes of Argon2 memory
@@ -33,8 +35,8 @@ pub const MAX_FIELD_BYTES: usize = 1024 * 1024;
 pub const MAX_ATTACHMENT_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_TOTAL_ATTACHMENT_BYTES: usize = 256 * 1024 * 1024;
 
-pub const NOT_KDBX4: &str = "Bu dosya KDBX 4 biçiminde değil. Yalnızca KeePass 2.35 ve sonrası \
-     (KDBX 4) desteklenir; eski bir dosyayı KeePass'te açıp yeniden kaydedin.";
+pub const NOT_KDBX: &str = "Bu dosya bir KeePass 2 kasası (KDBX 3.1 ya da 4) değil. KeePass 1 \
+     (.kdb) dosyalarını önce KeePass 2'de açıp .kdbx olarak kaydedin.";
 pub const TOO_LARGE: &str = "KeePass dosyası çok büyük (en fazla 64 MiB).";
 pub const UNSAFE_KDF: &str = "Dosyanın anahtar türetme ayarları güvenli sınırların dışında \
      (aşırı bellek ya da süre). İçe aktarılmadı.";
@@ -185,26 +187,66 @@ fn kdf_is_safe(k: &Kdf) -> bool {
     }
 }
 
+/// Reads a KDBX 3 outer header (fields with u16 lengths) and returns its
+/// AES-KDF rounds. Every field the crate reads as a fixed-size number or key
+/// must have exactly that size; unknown fields or a missing one give None.
+fn kdbx3_kdf(file: &[u8]) -> Option<Kdf> {
+    let mut c = Cursor { b: file, pos: 12 };
+    let mut rounds = None;
+    let mut seen = [false; 11];
+    loop {
+        let id = c.u8()?;
+        let len = usize::from(c.u16()?);
+        let data = c.take(len)?;
+        let size_ok = match id {
+            0 => true,
+            1 => true,                      // comment
+            2 | 7 => len == 16,             // cipher UUID, IV
+            3 | 10 => len == 4,             // compression, inner stream id
+            4 | 5 | 9 => len == 32,         // master seed, transform seed, stream start
+            6 => len == 8,                  // transform rounds
+            8 => (1..=1024).contains(&len), // protected stream key
+            _ => false,
+        };
+        if !size_ok {
+            return None;
+        }
+        if id == 0 {
+            break;
+        }
+        seen[usize::from(id)] = true;
+        if id == 6 {
+            rounds = Some(u64::from_le_bytes(data.try_into().ok()?));
+        }
+    }
+    // Every field the crate requires (1, the comment, is optional).
+    if !seen[2..=10].iter().all(|s| *s) {
+        return None;
+    }
+    rounds.map(|rounds| Kdf::Aes { rounds })
+}
+
 /// Checks everything that can be checked without the password.
 pub fn precheck(file: &[u8]) -> Result<(), &'static str> {
     if file.len() > MAX_KDBX_BYTES {
         return Err(TOO_LARGE);
     }
     if file.len() < 12 || file[..4] != KDBX_SIG1 || file[4..8] != KDBX_SIG2 {
-        return Err(NOT_KDBX4);
+        return Err(NOT_KDBX);
     }
-    match DatabaseVersion::parse(file) {
-        Ok(DatabaseVersion::KDB4(_)) => {}
-        _ => return Err(NOT_KDBX4),
-    }
-    let kdf = kdf_params(file).ok_or(OPEN_FAILED)?;
+    let kdf = match DatabaseVersion::parse(file) {
+        Ok(DatabaseVersion::KDB4(_)) => kdf_params(file),
+        Ok(DatabaseVersion::KDB3(_)) => kdbx3_kdf(file),
+        _ => return Err(NOT_KDBX),
+    };
+    let kdf = kdf.ok_or(OPEN_FAILED)?;
     if !kdf_is_safe(&kdf) {
         return Err(UNSAFE_KDF);
     }
     Ok(())
 }
 
-/// Decrypts a KDBX 4 file after `precheck`.
+/// Decrypts a KDBX 4 or 3.1 file after `precheck`.
 pub fn open(file: &[u8], password: &str, keyfile: Option<&[u8]>) -> Result<Database, &'static str> {
     precheck(file)?;
     let mut key = DatabaseKey::new().with_password(password);
@@ -453,16 +495,21 @@ mod tests {
     }
 
     #[test]
-    fn refuses_kdbx3_and_non_keepass_files() {
-        let mut kdbx3 = Vec::new();
-        kdbx3.extend_from_slice(&KDBX_SIG1);
-        kdbx3.extend_from_slice(&KDBX_SIG2);
-        kdbx3.extend_from_slice(&1u16.to_le_bytes()); // minor
-        kdbx3.extend_from_slice(&3u16.to_le_bytes()); // major 3
-        kdbx3.resize(200, 0);
-        assert_eq!(precheck(&kdbx3), Err(NOT_KDBX4));
-        assert_eq!(precheck(b"not a keepass file at all"), Err(NOT_KDBX4));
-        assert_eq!(precheck(&[]), Err(NOT_KDBX4));
+    fn refuses_kdbx2_empty_kdbx3_and_non_keepass_files() {
+        let file = |major: u16| {
+            let mut f = Vec::new();
+            f.extend_from_slice(&KDBX_SIG1);
+            f.extend_from_slice(&KDBX_SIG2);
+            f.extend_from_slice(&1u16.to_le_bytes()); // minor
+            f.extend_from_slice(&major.to_le_bytes());
+            f.resize(200, 0);
+            f
+        };
+        assert_eq!(precheck(&file(2)), Err(NOT_KDBX));
+        // KDBX 3 with an empty header: no KDF to check, refused.
+        assert_eq!(precheck(&file(3)), Err(OPEN_FAILED));
+        assert_eq!(precheck(b"not a keepass file at all"), Err(NOT_KDBX));
+        assert_eq!(precheck(&[]), Err(NOT_KDBX));
         assert_eq!(precheck(&vec![0u8; MAX_KDBX_BYTES + 1]), Err(TOO_LARGE));
     }
 
@@ -512,3 +559,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "import_kdbx3_tests.rs"]
+mod kdbx3_tests;

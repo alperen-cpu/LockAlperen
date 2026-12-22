@@ -1,6 +1,6 @@
 [package]
 name = "lockalperen-desktop"
-version = "0.12.0"
+version = "0.13.0"
 edition = "2021"
 license = "MIT"
 publish = false
@@ -54,7 +54,7 @@ chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json"] }
 # Browser extension bridge (src/bridge/): Noise_XX_25519_AESGCM_SHA256. Only
 # the primitives that pattern needs (RustCrypto aes-gcm, sha2, curve25519).
-snow = "=0.10.0"
+snow = "=0.10.3"
 [target.'cfg(windows)'.dependencies]
 # Already in Tauri's tree at this version; the Windows side of the platform
 # modules (clipboard, autolock, hardening, hotkey, autotype, startup, ...).
@@ -101,6 +101,13 @@ minisign-verify = "=0.3.0"
 image = { version = "=0.25.10", default-features = false, features = ["png"] }
 # src/gdrive.rs tests: a runtime for the HTTP client against a local fake server.
 tokio = { version = "1", features = ["rt", "time", "net"] }
+# src/import_kdbx3_tests.rs: writes KDBX 3.1 files (the keepass crate cannot).
+# Same versions keepass already uses, so nothing new is downloaded.
+aes = "=0.9.4"
+cbc = { version = "=0.2.1", features = ["alloc"] }
+cipher = { version = "=0.5.2", features = ["block-padding", "alloc"] }
+salsa20 = "=0.11.0"
+flate2 = "=1.1.11"
 
 [profile.dev.package."*"]
 # Argon2 is extremely slow without optimizations.

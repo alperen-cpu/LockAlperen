@@ -99,7 +99,7 @@ export function ImportDialog(props: {
           <form onSubmit={submit} className="modal-form">
             <p className="muted small">
               Dosya bu bilgisayarda çözülür ve kayıtlar açık kasaya yeni bir klasör olarak eklenir.
-              Yalnızca KDBX 4 (KeePass 2.35+) desteklenir.
+              KeePass 2 kasaları (KDBX 4 ve 3.1) desteklenir.
             </p>
             <button
               type="button"

@@ -417,6 +417,12 @@
           "markdownDescription": "Enables the hotkey_active command without any pre-configured scope."
         },
         {
+          "description": "Enables the import_csv command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-csv",
+          "markdownDescription": "Enables the import_csv command without any pre-configured scope."
+        },
+        {
           "description": "Enables the import_kdbx command without any pre-configured scope.",
           "type": "string",
           "const": "allow-import-kdbx",
@@ -901,6 +907,12 @@
           "type": "string",
           "const": "deny-hotkey-active",
           "markdownDescription": "Denies the hotkey_active command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the import_csv command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-csv",
+          "markdownDescription": "Denies the import_csv command without any pre-configured scope."
         },
         {
           "description": "Denies the import_kdbx command without any pre-configured scope.",

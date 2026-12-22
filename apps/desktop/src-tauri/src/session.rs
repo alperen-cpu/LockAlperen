@@ -1335,6 +1335,33 @@ impl Session {
         Ok(summary)
     }
 
+    /// Imports a CSV export of another password manager (or ours) under a
+    /// new top-level folder, then saves. The file is read with a size limit
+    /// and every copy of its plain-text contents is wiped afterwards.
+    pub fn import_csv(
+        &mut self,
+        path: &std::path::Path,
+    ) -> Result<crate::csv_import::Summary, String> {
+        if self.vault.is_none() {
+            return Err(LOCKED.into());
+        }
+        let mut bytes = Zeroizing::new(Vec::new());
+        std::fs::File::open(path)
+            .and_then(|f| {
+                f.take(crate::csv_import::MAX_CSV_BYTES as u64 + 1)
+                    .read_to_end(&mut bytes)
+            })
+            .map_err(|_| READ_FAILED.to_owned())?;
+        let text = crate::csv_import::decode(&bytes).map_err(str::to_owned)?;
+        let rows = Zeroizing::new(crate::csv_import::parse(text).map_err(str::to_owned)?);
+        let stem = path
+            .file_stem()
+            .map(|n| n.to_string_lossy().chars().take(100).collect::<String>())
+            .unwrap_or_default();
+        let folder = format!("CSV: {stem}");
+        self.commit(|data| crate::csv_import::convert(&rows, data, &folder).map_err(str::to_owned))
+    }
+
     // ----- search -----
 
     /// Ids of entries whose notes or custom fields contain `query` (ignoring
@@ -2721,7 +2748,7 @@ mod tests {
         let before = s.entries().unwrap();
         assert_eq!(
             s.import_keepass("x"),
-            Err(crate::import::NOT_KDBX4.to_owned())
+            Err(crate::import::NOT_KDBX.to_owned())
         );
         assert_eq!(s.entries().unwrap(), before);
         s.lock();
