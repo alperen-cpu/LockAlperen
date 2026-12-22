@@ -89,6 +89,10 @@ git push origin v0.2.0
    (`tauri.release.conf.json`: `createUpdaterArtifacts`).
 4. **İmzayı uygulamadaki açık anahtarla doğrular** (`cargo run --example verify_release`).
    Böylece yanlış anahtarla imzalanmış, hiçbir kopyanın kuramayacağı bir sürüm yayınlanmaz.
+   Ardından üç paket için `SHA256SUMS` yazar ve GitHub'ın derleme kaynağı kaydını
+   (`actions/attest-build-provenance`, Sigstore) oluşturur. Kullanıcı bir dosyayı
+   `gh attestation verify <dosya> --repo alperen-cpu/LockAlperen` ile, bu depodaki bu iş akışında
+   derlendiğini kanıtlayarak doğrulayabilir.
 5. `latest.json`'u yazar.
 6. **Taslak (draft)** bir GitHub Release oluşturur.
 

@@ -12,6 +12,8 @@
 - **CSV içe aktarma.** Ayarlar › İçe ve dışa aktarma › "CSV'den içe aktar". Chrome, Edge, Brave,
   Firefox, Bitwarden, KeePassXC ve 1Password'ün CSV dışa aktarımları ile LockAlperen'in kendi CSV'si
   tanınır. Bitwarden ve KeePassXC klasörleri korunur; Excel'in noktalı virgüllü CSV'si de okunur.
+- **Doğrulanabilir indirmeler.** Sürümlerde `SHA256SUMS` ve GitHub derleme kaynağı kaydı
+  (`gh attestation verify`) yer alıyor; README'de nasıl denetleneceği anlatılıyor.
 - **Kasa formatı uyumluluk testleri.** 0.2.0 ve 0.12.0 sürümlerinin kendi koduyla üretilmiş
   kasalar depoda duruyor; her değişiklikte bugünkü kodla açılıp her alanı denetleniyor.
 - **Koyu temada renkli kayıtlar okunmuyordu.** Kayda açık bir arka plan rengi verilmişse (KeePass'ten

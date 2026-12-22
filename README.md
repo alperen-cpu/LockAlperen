@@ -106,6 +106,20 @@ ve ayarlarınız korunur. Bu denetim Ayarlar'dan kapatılabilir.
 2. Kurulum dosyasında Windows kod imzası yok. Bu yüzden SmartScreen "tanınmayan uygulama"
    uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
 
+### İndirdiğiniz dosyayı doğrulama (isteğe bağlı)
+
+0.13.0'dan itibaren her sürümde `SHA256SUMS` dosyası ve GitHub'ın derleme kaynağı kaydı
+(build provenance) bulunur. Dosyanın değiştirilmediğini ve bu depodaki iş akışında
+derlendiğini şöyle denetleyebilirsiniz:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify LockAlperen_x.y.z_amd64.deb --repo alperen-cpu/LockAlperen
+```
+
+Uygulama içi güncellemeler bunu kendisi yapar: kurulum dosyasının imzası, uygulamanın içindeki
+anahtarla kurulumdan önce doğrulanır.
+
 ### Linux (Ubuntu 22.04 ve sonrası, x86-64)
 
 - **`.deb` (önerilen):**
