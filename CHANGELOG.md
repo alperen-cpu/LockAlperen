@@ -2,6 +2,15 @@
 
 ## [Yayınlanmadı]
 
+- **KeePass 3.1 (KDBX 3.1) içe aktarma.** KeePass 2.35'ten eski sürümlerin kasaları artık
+  doğrudan içe aktarılıyor. Dosyanın başlığı içe aktarmadan önce alan alan denetleniyor; KeePass
+  kütüphanesi bazı bozuk KDBX 3 başlıklarında çöküyordu.
+- **Güvenlik: içe aktarmada sıkıştırılmış ekler.** Özel hazırlanmış bir KeePass dosyası çok
+  sayıda küçük sıkıştırılmış ek taşıyarak, her biri ayrı ayrı sınırın altında kalsa da toplamda
+  belleği tüketebiliyordu. Artık bir dosyadaki bütün sıkıştırılmış veri toplamda en fazla
+  384 MiB'a açılabiliyor.
+- **Kasa formatı uyumluluk testleri.** 0.2.0 ve 0.12.0 sürümlerinin kendi koduyla üretilmiş
+  kasalar depoda duruyor; her değişiklikte bugünkü kodla açılıp her alanı denetleniyor.
 - **Koyu temada renkli kayıtlar okunmuyordu.** Kayda açık bir arka plan rengi verilmişse (KeePass'ten
   gelen renkler genelde böyle) başlık açık zemine açık renkle yazılıyordu. Yazı rengi artık
   arka plana göre seçiliyor; seçilen yazı rengi zeminde okunmuyorsa yerine siyah, beyaz ya da

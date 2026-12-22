@@ -32,7 +32,7 @@ tek bir şifreli `.lav` dosyasıdır.
   yalnızca şifreli dosya gider.
 - **Güçlü şifreleme:** Argon2id ve XChaCha20-Poly1305. Parolalar arayüze ancak siz
   gösterdiğinizde ya da kaydı düzenlerken gelir; kopyalanan değer pano geçmişine girmez.
-- **KeePass'ten geçmesi kolay:** KDBX 4 kasanızı içe aktarın; kısayollar ve alan referansları
+- **KeePass'ten geçmesi kolay:** KeePass 2 kasanızı (KDBX 4 ya da 3.1) içe aktarın; kısayollar ve alan referansları
   tanıdık.
 - **Açık ve denetlenebilir:** rakiplerde son 10 yılda çıkan açıklarla karşılaştırılarak test
   edildi ([rapor](docs/SECURITY_COMPARISON_2026-11.md)).
@@ -78,7 +78,7 @@ tek bir şifreli `.lav` dosyasıdır.
   `Ctrl+Alt+A`) çalışır. Yalnızca başlığı doğrulanan pencereye yazar.
 
 **KeePass ile uyum**
-- KeePass (KDBX 4) içe ve dışa aktarma
+- KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4)
 - Alan referansları (`{REF:…}`), kayda özel otomatik yazma dizileri, KeePass seçenekleri
 - CSV dışa aktarma ve yazdırılabilir acil durum sayfası
 
@@ -169,7 +169,7 @@ bildirin.
 |---|---|
 | Kasa formatı, kriptografi, çekirdek kütüphane (`lav-core`) | ✅ |
 | Masaüstü uygulaması (Windows) | ✅ |
-| KeePass içe ve dışa aktarma (KDBX 4) | ✅ KDBX 3.1 ve CSV içe aktarma yok |
+| KeePass içe aktarma (KDBX 4 ve 3.1) ve dışa aktarma (KDBX 4) | ✅ CSV içe aktarma yok |
 | İmzalı sürümler ve uygulama içi güncelleme | ✅ |
 | Linux (Ubuntu): `.deb` ve AppImage | ✅ CI'da derlenip test ediliyor. Gerçek masaüstünde kısmen denendi. |
 | Tarayıcı eklentisi (Chromium, yalnızca doldurma) | 🚧 Protokol testli (Windows ve Linux), gerçek tarayıcıda denenmesi sürüyor. |

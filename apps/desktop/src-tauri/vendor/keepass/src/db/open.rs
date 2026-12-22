@@ -23,6 +23,8 @@ impl Database {
 
     /// Parse a database from a byte slice
     pub fn parse(data: &[u8], key: DatabaseKey) -> Result<Database, DatabaseOpenError> {
+        // LockAlperen patch: one decompression budget per parse.
+        crate::compression::reset_budget();
         let database_version = DatabaseVersion::parse(data)?;
 
         match database_version {
@@ -37,6 +39,7 @@ impl Database {
     pub fn get_xml(source: &mut dyn std::io::Read, key: DatabaseKey) -> Result<Vec<u8>, DatabaseOpenError> {
         let mut data = Vec::new();
         source.read_to_end(&mut data)?;
+        crate::compression::reset_budget();
 
         let database_version = DatabaseVersion::parse(data.as_ref())?;
 

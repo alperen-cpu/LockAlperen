@@ -609,7 +609,7 @@ export function SettingsPage(props: {
             <section className="set-card">
               <Row
                 title="KeePass'ten içe aktar"
-                text="KDBX 4 kasası. Kayıtlar yeni bir klasöre eklenir; KeePass dosyası değişmez."
+                text="KDBX 4 ya da 3.1 kasası. Kayıtlar yeni bir klasöre eklenir; KeePass dosyası değişmez."
               >
                 <button type="button" className="btn" onClick={props.onImport}>
                   <DownloadIcon />

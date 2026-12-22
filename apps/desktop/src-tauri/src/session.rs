@@ -2721,7 +2721,7 @@ mod tests {
         let before = s.entries().unwrap();
         assert_eq!(
             s.import_keepass("x"),
-            Err(crate::import::NOT_KDBX4.to_owned())
+            Err(crate::import::NOT_KDBX.to_owned())
         );
         assert_eq!(s.entries().unwrap(), before);
         s.lock();
